@@ -1,0 +1,71 @@
+/* ===== Scrollbar modern BroSeven! Math Rope ===== */
+
+/* Chrome, Edge, Safari, Opera */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(162, 218, 224, 0.18);
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-blue) 0%, var(--color-navy) 100%);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--color-red) 0%, var(--color-dark-red) 100%);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: var(--color-dark-red);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Varian gelap: untuk area berlatar navy (sidebar, panel menu, arena) */
+.scroll-dark::-webkit-scrollbar-track,
+.scroll-dark *::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.scroll-dark::-webkit-scrollbar-thumb,
+.scroll-dark *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-cyan) 0%, var(--color-blue) 100%);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+.scroll-dark::-webkit-scrollbar-thumb:hover,
+.scroll-dark *::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--color-red) 0%, var(--color-dark-red) 100%);
+    background-clip: padding-box;
+}
+
+/* Scrollbar kecil: untuk daftar, modal, dan dropdown */
+.scroll-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+/* Firefox (tidak mendukung ::-webkit-scrollbar) */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-blue) rgba(162, 218, 224, 0.25);
+    }
+
+    .scroll-dark,
+    .scroll-dark * {
+        scrollbar-color: var(--color-cyan) rgba(255, 255, 255, 0.1);
+    }
+}

@@ -1,0 +1,193 @@
+/* ===== Shell aplikasi (user & admin) ===== */
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-main {
+    flex: 1;
+    padding-block: var(--space-6) var(--space-8);
+}
+
+/* ===== Topbar ===== */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-navbar);
+    background: var(--color-navy);
+    color: var(--color-white);
+    box-shadow: var(--shadow-md);
+}
+
+.topbar__inner {
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.topbar__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.topbar__link {
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: rgba(255, 255, 255, 0.8);
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.topbar__link:hover {
+    background: rgba(162, 218, 224, 0.16);
+    color: var(--color-white);
+}
+
+.topbar__link.router-link-active {
+    background: rgba(162, 218, 224, 0.22);
+    color: var(--color-white);
+}
+
+.topbar__user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.topbar__name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+}
+
+.topbar__role {
+    font-size: var(--font-size-xs);
+    color: var(--color-cyan);
+}
+
+@media (max-width: 720px) {
+    .topbar__text,
+    .topbar .brand__text {
+        display: none;
+    }
+}
+
+/* ===== Avatar ===== */
+.avatar {
+    --avatar-size: 40px;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid rgba(162, 218, 224, 0.7);
+    object-fit: cover;
+    background: var(--gradient-danger);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+    font-size: calc(var(--avatar-size) * 0.38);
+    user-select: none;
+}
+
+/* ===== Card & welcome ===== */
+.card {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.card__title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-extrabold);
+}
+
+.card__desc {
+    margin: var(--space-1) 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-hero);
+    color: var(--color-white);
+    box-shadow: var(--shadow-lg);
+}
+
+.welcome h1 {
+    color: var(--color-white);
+    font-size: clamp(1.5rem, 4vw, var(--font-size-3xl));
+    font-weight: var(--font-weight-extrabold);
+}
+
+.welcome p {
+    margin-top: var(--space-2);
+    color: var(--color-cyan);
+}
+
+.page-note {
+    margin-top: var(--space-5);
+}
+
+/* ===== Halaman akun ===== */
+.page-head {
+    margin-bottom: var(--space-5);
+}
+
+.page-head h1 {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-extrabold);
+}
+
+.page-head p {
+    color: var(--color-text-muted);
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.account-grid .card--wide {
+    grid-column: 1 / -1;
+}
+
+.avatar-uploader {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+}
+
+.avatar-uploader__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.avatar-uploader__input {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+}

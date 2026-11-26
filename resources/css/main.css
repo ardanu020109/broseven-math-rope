@@ -1,7 +1,11 @@
 @import './variables.css';
 @import './reset.css';
+@import './scrollbar.css';
 @import './components.css';
 @import './public.css';
+@import './forms.css';
+@import './auth.css';
+@import './dashboard.css';
 
 body {
     font-family: var(--font-family);

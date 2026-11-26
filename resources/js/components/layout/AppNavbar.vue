@@ -1,8 +1,10 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
+const auth = useAuthStore();
 const isOpen = ref(false);
 const isScrolled = ref(false);
 
@@ -61,7 +63,7 @@ watch(() => route.fullPath, () => {
                 <span></span>
             </button>
 
-            <nav id="navbar-panel" class="navbar__panel" :class="{ 'navbar__panel--open': isOpen }" aria-label="Navigasi utama">
+            <nav id="navbar-panel" class="navbar__panel scroll-dark" :class="{ 'navbar__panel--open': isOpen }" aria-label="Navigasi utama">
                 <ul class="navbar__links">
                     <li v-for="link in links" :key="link.label">
                         <RouterLink :to="link.to" class="navbar__link">{{ link.label }}</RouterLink>
@@ -69,8 +71,13 @@ watch(() => route.fullPath, () => {
                 </ul>
 
                 <div class="navbar__actions">
-                    <RouterLink :to="{ name: 'login' }" class="btn btn--ghost btn--sm">Login</RouterLink>
-                    <RouterLink :to="{ name: 'register' }" class="btn btn--danger btn--sm">Daftar</RouterLink>
+                    <template v-if="auth.isAuthenticated">
+                        <RouterLink :to="auth.homeRoute" class="btn btn--danger btn--sm">Buka Dashboard</RouterLink>
+                    </template>
+                    <template v-else>
+                        <RouterLink :to="{ name: 'login' }" class="btn btn--ghost btn--sm">Login</RouterLink>
+                        <RouterLink :to="{ name: 'register' }" class="btn btn--danger btn--sm">Daftar</RouterLink>
+                    </template>
                 </div>
             </nav>
         </div>
