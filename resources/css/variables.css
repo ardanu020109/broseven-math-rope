@@ -1,0 +1,86 @@
+:root {
+    /* Color palette utama BroSeven! Math Rope (jangan diubah) */
+    --color-navy: #06065D;
+    --color-blue: #0E49B5;
+    --color-cyan: #A2DAE0;
+    --color-red: #ED0101;
+    --color-dark-red: #A70107;
+
+    /* Netral pendukung */
+    --color-white: #FFFFFF;
+    --color-bg: #F4F8FC;
+    --color-surface: #FFFFFF;
+    --color-text: #0B0B3B;
+    --color-text-muted: #5B6285;
+    --color-border: #DCE5F0;
+    --color-success: #12A150;
+    --color-warning: #F5A623;
+
+    /* Gradient */
+    --gradient-primary: linear-gradient(135deg, var(--color-navy) 0%, var(--color-blue) 100%);
+    --gradient-hero: linear-gradient(160deg, var(--color-navy) 0%, #0A2A8C 55%, var(--color-blue) 100%);
+    --gradient-danger: linear-gradient(135deg, var(--color-red) 0%, var(--color-dark-red) 100%);
+    --gradient-soft: linear-gradient(180deg, #FFFFFF 0%, rgba(162, 218, 224, 0.35) 100%);
+
+    /* Font */
+    --font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.375rem;
+    --font-size-2xl: 1.75rem;
+    --font-size-3xl: 2.25rem;
+    --font-size-4xl: 3rem;
+    --font-size-5xl: 4rem;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+
+    /* Spacing */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --space-9: 6rem;
+
+    /* Radius */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    /* Shadow */
+    --shadow-sm: 0 2px 8px rgba(6, 6, 93, 0.08);
+    --shadow-md: 0 8px 24px rgba(6, 6, 93, 0.12);
+    --shadow-lg: 0 18px 48px rgba(6, 6, 93, 0.18);
+    --shadow-red: 0 10px 28px rgba(237, 1, 1, 0.35);
+    --shadow-blue: 0 10px 28px rgba(14, 73, 181, 0.35);
+
+    /* Transition */
+    --transition-fast: 150ms ease;
+    --transition-base: 250ms ease;
+    --transition-slow: 450ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Z-index */
+    --z-base: 1;
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-navbar: 300;
+    --z-modal: 400;
+    --z-toast: 500;
+
+    /* Layout */
+    --container-width: 1180px;
+    --navbar-height: 72px;
+}
