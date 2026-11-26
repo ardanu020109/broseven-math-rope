@@ -50,6 +50,24 @@ const routes = [
         meta: { requiresAuth: true, role: 'super_admin' },
     },
     {
+        path: '/admin/users',
+        name: 'admin.users',
+        component: () => import('@/pages/admin/AdminUsersPage.vue'),
+        meta: { requiresAuth: true, role: 'super_admin' },
+    },
+    {
+        path: '/admin/settings',
+        name: 'admin.settings',
+        component: () => import('@/pages/admin/AdminSettingsPage.vue'),
+        meta: { requiresAuth: true, role: 'super_admin' },
+    },
+    {
+        path: '/admin/faqs',
+        name: 'admin.faqs',
+        component: () => import('@/pages/admin/AdminFaqPage.vue'),
+        meta: { requiresAuth: true, role: 'super_admin' },
+    },
+    {
         path: '/admin/account',
         name: 'admin.account',
         component: () => import('@/pages/user/AccountPage.vue'),

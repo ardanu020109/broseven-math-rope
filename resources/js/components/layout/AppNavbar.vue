@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
+import BrandLogo from '@/components/common/BrandLogo.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
@@ -44,9 +45,8 @@ watch(() => route.fullPath, () => {
 <template>
     <header class="navbar" :class="{ 'navbar--scrolled': isScrolled }">
         <div class="container navbar__inner">
-            <RouterLink :to="{ name: 'home', hash: '#beranda' }" class="brand" aria-label="BroSeven! Math Rope">
-                <span class="brand__mark" aria-hidden="true">7</span>
-                <span class="brand__text">BroSeven<span>!</span> Math Rope</span>
+            <RouterLink :to="{ name: 'home', hash: '#beranda' }" class="brand" aria-label="Beranda">
+                <BrandLogo />
             </RouterLink>
 
             <button

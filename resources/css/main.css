@@ -6,6 +6,9 @@
 @import './forms.css';
 @import './auth.css';
 @import './dashboard.css';
+@import './ui.css';
+@import './admin.css';
+@import './landing.css';
 
 body {
     font-family: var(--font-family);

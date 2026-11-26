@@ -4,7 +4,7 @@ import AppTopbar from '@/components/layout/AppTopbar.vue';
 
 <template>
     <div class="app-shell">
-        <AppTopbar area="user" />
+        <AppTopbar />
         <main class="app-main">
             <div class="container">
                 <slot />

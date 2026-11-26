@@ -1,4 +1,8 @@
 <script setup>
+import BrandLogo from '@/components/common/BrandLogo.vue';
+import { useSiteStore } from '@/stores/site';
+
+const site = useSiteStore();
 const year = new Date().getFullYear();
 </script>
 
@@ -7,11 +11,13 @@ const year = new Date().getFullYear();
         <div class="container">
             <div class="footer__grid">
                 <div>
-                    <RouterLink :to="{ name: 'home', hash: '#beranda' }" class="brand">
-                        <span class="brand__mark" aria-hidden="true">7</span>
-                        <span class="brand__text">BroSeven<span>!</span> Math Rope</span>
+                    <RouterLink :to="{ name: 'home', hash: '#beranda' }" class="brand" aria-label="Beranda">
+                        <BrandLogo />
                     </RouterLink>
-                    <p class="footer__tagline">Think Fast. Pull Hard. Win Together!</p>
+                    <p class="footer__tagline">{{ site.tagline }}</p>
+                    <p v-if="site.contactEmail" class="footer__tagline">
+                        <a :href="`mailto:${site.contactEmail}`">{{ site.contactEmail }}</a>
+                    </p>
                 </div>
 
                 <div>
@@ -32,7 +38,7 @@ const year = new Date().getFullYear();
                 </div>
             </div>
 
-            <p class="footer__bottom">&copy; {{ year }} BroSeven! Math Rope. Semua hak dilindungi.</p>
+            <p class="footer__bottom">&copy; {{ year }} {{ site.name }}. Semua hak dilindungi.</p>
         </div>
     </footer>
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import BrandLogo from '@/components/common/BrandLogo.vue';
+
 defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: '' },
@@ -11,8 +13,7 @@ const chips = ['12 \u00D7 8', '36 \u00F7 4', '15 + 8', '20 \u2212 7'];
     <div class="auth">
         <aside class="auth__aside scroll-dark">
             <RouterLink :to="{ name: 'home' }" class="brand" aria-label="Kembali ke beranda">
-                <span class="brand__mark" aria-hidden="true">7</span>
-                <span class="brand__text">BroSeven<span>!</span> Math Rope</span>
+                <BrandLogo />
             </RouterLink>
 
             <div>
@@ -36,8 +37,7 @@ const chips = ['12 \u00D7 8', '36 \u00F7 4', '15 + 8', '20 \u2212 7'];
         <main class="auth__main">
             <div class="auth-card">
                 <RouterLink :to="{ name: 'home' }" class="brand auth__mobile-brand" aria-label="Kembali ke beranda">
-                    <span class="brand__mark" aria-hidden="true">7</span>
-                    <span class="brand__text">BroSeven<span>!</span> Math Rope</span>
+                    <BrandLogo />
                 </RouterLink>
 
                 <header class="auth-card__head">

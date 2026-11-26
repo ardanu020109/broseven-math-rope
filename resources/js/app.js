@@ -6,6 +6,7 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
 import { useAuthStore } from './stores/auth';
+import { useSiteStore } from './stores/site';
 import { useToastStore } from './stores/toast';
 
 const app = createApp(App);
@@ -14,7 +15,10 @@ app.use(createPinia());
 app.use(router);
 
 const auth = useAuthStore();
+const site = useSiteStore();
 const toast = useToastStore();
+
+site.load();
 
 window.addEventListener('auth:expired', () => {
     auth.clear();
