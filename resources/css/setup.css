@@ -1,0 +1,98 @@
+/* ===== Interaksi pengaturan game ===== */
+.chip-btn,
+.op-pick,
+.mode-pick {
+    cursor: pointer;
+    user-select: none;
+}
+
+.chip-btn { min-width: 56px; }
+
+.chip-btn:active,
+.op-pick:active,
+.mode-pick:active {
+    transform: scale(0.97);
+}
+
+.chip-btn:focus-visible,
+.op-pick:focus-visible,
+.mode-pick:focus-visible {
+    outline: 3px solid var(--color-cyan);
+    outline-offset: 2px;
+}
+
+.op-pick:not([aria-pressed='true']) .op-pick__name {
+    color: var(--color-text-muted);
+}
+
+.op-pick__check {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    color: transparent;
+    font-size: 0.8rem;
+    font-weight: var(--font-weight-extrabold);
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.op-pick[aria-pressed='true'] .op-pick__check {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.unit-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+}
+
+/* ===== Mode soal ===== */
+.mode-picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.mode-pick {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--space-4);
+    text-align: left;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--color-border);
+    background: var(--color-white);
+    transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.mode-pick:hover {
+    border-color: var(--color-cyan);
+}
+
+.mode-pick[aria-pressed='true'] {
+    border-color: var(--color-blue);
+    background: rgba(14, 73, 181, 0.06);
+    box-shadow: var(--shadow-sm);
+}
+
+.mode-pick__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-navy);
+}
+
+.mode-pick__text {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 520px) {
+    .mode-picker { grid-template-columns: 1fr; }
+}
