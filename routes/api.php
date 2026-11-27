@@ -39,6 +39,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/rooms/lookup', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'lookup'])->middleware('throttle:30,1');
         Route::post('/rooms/join', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'join'])->middleware('throttle:30,1');
 
+        Route::middleware('throttle:240,1')->group(function () {
+            Route::get('/rooms/{room}/match', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'show'])->where('room', '[A-Za-z0-9]{6}');
+            Route::post('/rooms/{room}/start', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'start'])->where('room', '[A-Za-z0-9]{6}');
+            Route::post('/rooms/{room}/answer', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'answer'])->where('room', '[A-Za-z0-9]{6}');
+        });
+
         Route::middleware('throttle:120,1')->group(function () {
             Route::get('/rooms/{room}', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'show'])->where('room', '[A-Za-z0-9]{6}');
             Route::post('/rooms/{room}/ready', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'ready'])->where('room', '[A-Za-z0-9]{6}');

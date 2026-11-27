@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GameQuestion extends Model
 {
+    protected $dateFormat = 'Y-m-d H:i:s.v';
+
     protected $fillable = [
         'game_match_id',
         'number',
@@ -22,12 +24,8 @@ class GameQuestion extends Model
         'answered_by',
     ];
 
-    /**
-     * Jawaban benar tidak boleh ikut ter-serialize ke frontend.
-     */
-    protected $hidden = [
-        'correct_answer',
-    ];
+    /** Jawaban benar tidak boleh ikut ter-serialize ke frontend. */
+    protected $hidden = ['correct_answer'];
 
     protected function casts(): array
     {
@@ -37,15 +35,13 @@ class GameQuestion extends Model
             'operand_a' => 'integer',
             'operand_b' => 'integer',
             'correct_answer' => 'integer',
-            'issued_at' => 'datetime:Y-m-d H:i:s.v',
-            'expires_at' => 'datetime:Y-m-d H:i:s.v',
-            'closed_at' => 'datetime:Y-m-d H:i:s.v',
+            'issued_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 
-    /**
-     * Teks soal aman untuk dikirim ke frontend, contoh: "12 × 8".
-     */
+    /** Teks soal untuk frontend, contoh: "12 × 8". */
     public function displayText(): string
     {
         return $this->operand_a.' '.$this->operation->symbol().' '.$this->operand_b;

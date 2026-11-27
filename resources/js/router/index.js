@@ -3,6 +3,12 @@ import { useAuthStore } from '@/stores/auth';
 
 const routes = [
     {
+        path: '/room/:code/play',
+        name: 'game',
+        component: () => import('@/pages/user/GamePage.vue'),
+        meta: { requiresAuth: true, role: 'user' },
+    },
+    {
         path: '/room/:code',
         name: 'room',
         component: () => import('@/pages/user/RoomPage.vue'),

@@ -11,6 +11,7 @@
 @import './landing.css';
 @import './datefield.css';
 @import './game.css';
+@import './arena.css';
 
 body {
     font-family: var(--font-family);

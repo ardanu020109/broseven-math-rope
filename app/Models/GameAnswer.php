@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GameAnswer extends Model
 {
+    protected $dateFormat = 'Y-m-d H:i:s.v';
+
     protected $fillable = [
         'game_question_id',
         'game_match_id',
@@ -25,7 +27,7 @@ class GameAnswer extends Model
             'is_correct' => 'boolean',
             'response_time_ms' => 'integer',
             'pull_amount' => 'integer',
-            'submitted_at' => 'datetime:Y-m-d H:i:s.v',
+            'submitted_at' => 'datetime',
         ];
     }
 

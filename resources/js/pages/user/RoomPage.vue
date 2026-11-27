@@ -7,13 +7,12 @@ import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import PlayerCard from '@/components/game/PlayerCard.vue';
 import RoomCodeBadge from '@/components/game/RoomCodeBadge.vue';
 import RoomSettingsSummary from '@/components/game/RoomSettingsSummary.vue';
-import { cancelRoom, getRoom, leaveRoom, setReady } from '@/services/gameService';
+import { cancelRoom, getRoom, leaveRoom, setReady, startMatch } from '@/services/gameService';
 import { STATUS_BADGES, STATUS_LABELS } from '@/constants/game';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
 
 const POLL_MS = 2000;
-const TERMINAL = ['cancelled', 'finished'];
 
 const route = useRoute();
 const router = useRouter();
@@ -28,12 +27,13 @@ const leaveOpen = ref(false);
 
 let timer = null;
 let inFlight = false;
+let redirected = false;
 
 const me = computed(() => room.value?.players.find((p) => p.user_id === auth.user?.id) ?? null);
 const leftPlayer = computed(() => room.value?.players.find((p) => p.side === 'left') ?? null);
 const rightPlayer = computed(() => room.value?.players.find((p) => p.side === 'right') ?? null);
 const bothPresent = computed(() => (room.value?.players.length ?? 0) === 2);
-const isTerminal = computed(() => room.value !== null && TERMINAL.includes(room.value.status));
+const isCancelled = computed(() => room.value?.status === 'cancelled');
 
 const statusText = computed(() => {
     const current = room.value;
@@ -46,20 +46,14 @@ const statusText = computed(() => {
         return 'Room ini telah dibatalkan.';
     }
 
-    if (current.status === 'finished') {
-        return 'Pertandingan telah selesai.';
-    }
-
-    if (current.status === 'playing') {
-        return 'Pertandingan sedang berlangsung.';
-    }
-
     if (!bothPresent.value) {
         return 'Menunggu lawan masuk. Bagikan kode room ke temanmu.';
     }
 
     if (current.status === 'ready') {
-        return 'Kedua pemain siap! Menunggu pertandingan dimulai.';
+        return current.is_host
+            ? 'Kedua pemain siap! Tekan Mulai Pertandingan.'
+            : 'Kedua pemain siap! Menunggu host memulai pertandingan.';
     }
 
     return me.value?.is_ready
@@ -77,8 +71,14 @@ function startPolling() {
     timer = setInterval(fetchRoom, POLL_MS);
 }
 
+async function goToGame() {
+    redirected = true;
+    stopPolling();
+    await router.replace({ name: 'game', params: { code: code.value } });
+}
+
 async function fetchRoom() {
-    if (inFlight) {
+    if (inFlight || redirected) {
         return;
     }
 
@@ -88,13 +88,20 @@ async function fetchRoom() {
         const response = await getRoom(code.value);
         room.value = response.data;
 
-        if (TERMINAL.includes(response.data.status)) {
+        if (['playing', 'finished'].includes(response.data.status)) {
+            await goToGame();
+
+            return;
+        }
+
+        if (response.data.status === 'cancelled') {
             stopPolling();
         }
     } catch (error) {
         const status = error.response?.status;
 
         if (status === 403 || status === 404) {
+            redirected = true;
             stopPolling();
             toast.error('Room tidak ditemukan atau kamu bukan anggotanya.');
             await router.replace({ name: 'dashboard' });
@@ -106,17 +113,21 @@ async function fetchRoom() {
 }
 
 async function start() {
+    redirected = false;
     loading.value = true;
     room.value = null;
     await fetchRoom();
 
-    if (room.value && !isTerminal.value) {
+    if (room.value && !isCancelled.value && !redirected) {
         startPolling();
     }
 }
 
 onMounted(start);
-onBeforeUnmount(stopPolling);
+onBeforeUnmount(() => {
+    redirected = true;
+    stopPolling();
+});
 watch(code, start);
 
 async function toggleReady() {
@@ -136,11 +147,30 @@ async function toggleReady() {
     }
 }
 
+async function startGame() {
+    if (busy.value) {
+        return;
+    }
+
+    busy.value = true;
+
+    try {
+        await startMatch(code.value);
+        await goToGame();
+    } catch (error) {
+        toast.error(error.response?.data?.message ?? 'Gagal memulai pertandingan.');
+        await fetchRoom();
+    } finally {
+        busy.value = false;
+    }
+}
+
 async function confirmLeave() {
     busy.value = true;
 
     try {
         const response = room.value.is_host ? await cancelRoom(code.value) : await leaveRoom(code.value);
+        redirected = true;
         stopPolling();
         toast.success(response.message);
         await router.replace({ name: 'dashboard' });
@@ -186,7 +216,7 @@ async function confirmLeave() {
                 <p class="room-status__text" role="status">{{ statusText }}</p>
 
                 <div class="room-status__actions">
-                    <template v-if="!isTerminal">
+                    <template v-if="!isCancelled">
                         <button
                             v-if="me"
                             type="button"
@@ -198,7 +228,18 @@ async function confirmLeave() {
                             {{ me.is_ready ? 'Batal siap' : 'Ready!' }}
                         </button>
 
-                        <button type="button" class="btn btn--outline-danger" :disabled="busy || room.status === 'playing'" @click="leaveOpen = true">
+                        <button
+                            v-if="room.is_host && room.status === 'ready'"
+                            type="button"
+                            class="btn btn--danger btn--lg"
+                            :class="{ 'btn--loading': busy }"
+                            :disabled="busy"
+                            @click="startGame"
+                        >
+                            Mulai Pertandingan
+                        </button>
+
+                        <button type="button" class="btn btn--outline-danger" :disabled="busy" @click="leaveOpen = true">
                             {{ room.is_host ? 'Batalkan Room' : 'Keluar dari Room' }}
                         </button>
                     </template>

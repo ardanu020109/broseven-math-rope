@@ -8,3 +8,7 @@ export const getRoom = (code) => http.get(`/game/rooms/${code}`).then((r) => r.d
 export const setReady = (code, ready) => http.post(`/game/rooms/${code}/ready`, { ready }).then((r) => r.data);
 export const leaveRoom = (code) => http.post(`/game/rooms/${code}/leave`).then((r) => r.data);
 export const cancelRoom = (code) => http.delete(`/game/rooms/${code}`).then((r) => r.data);
+
+export const startMatch = (code) => http.post(`/game/rooms/${code}/start`).then((r) => r.data);
+export const getMatch = (code) => http.get(`/game/rooms/${code}/match`).then((r) => r.data);
+export const submitAnswer = (code, payload) => http.post(`/game/rooms/${code}/answer`, payload).then((r) => r.data);

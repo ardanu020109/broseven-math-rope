@@ -156,6 +156,12 @@ class GameRoomService
         DB::transaction(function () use ($user, $room) {
             $room = $this->lockRoom($room);
 
+            if ($room->status === RoomStatus::Playing) {
+                app(GameMatchService::class)->forfeit($user, $room);
+
+                return;
+            }
+
             if ($room->host_id === $user->id) {
                 $this->cancelLocked($room);
 
