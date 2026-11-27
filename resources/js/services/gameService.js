@@ -12,3 +12,4 @@ export const cancelRoom = (code) => http.delete(`/game/rooms/${code}`).then((r) 
 export const startMatch = (code) => http.post(`/game/rooms/${code}/start`).then((r) => r.data);
 export const getMatch = (code) => http.get(`/game/rooms/${code}/match`).then((r) => r.data);
 export const submitAnswer = (code, payload) => http.post(`/game/rooms/${code}/answer`, payload).then((r) => r.data);
+export const sendHeartbeat = (code) => http.post(`/game/rooms/${code}/heartbeat`).then((r) => r.data);

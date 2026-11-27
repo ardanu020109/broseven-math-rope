@@ -18,5 +18,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::setUp();
+
+        // Test tidak boleh menyambung ke server Reverb sungguhan.
+        config(['broadcasting.default' => 'null']);
     }
 }

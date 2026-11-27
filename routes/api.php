@@ -6,10 +6,16 @@ use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\Admin\WebsiteSettingController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Game\GameMatchController;
+use App\Http\Controllers\Api\Game\GameOverviewController;
+use App\Http\Controllers\Api\Game\GamePresenceController;
+use App\Http\Controllers\Api\Game\GameRoomController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PublicSiteController;
 use App\Services\WebsiteSettingService;
 use Illuminate\Support\Facades\Route;
+
+Route::pattern('room', '[A-Za-z0-9]{6}');
 
 // Publik (guest)
 Route::get('/public/site', PublicSiteController::class)->middleware('throttle:120,1');
@@ -24,6 +30,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
 
+    // Token CSRF segar untuk otorisasi channel WebSocket oleh Echo.
+    Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]));
+
     Route::prefix('account')->group(function () {
         Route::put('/profile', [AccountController::class, 'updateProfile']);
         Route::put('/password', [AccountController::class, 'updatePassword']);
@@ -33,25 +42,27 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Khusus pemain: game dan room multiplayer
     Route::middleware('role:user')->prefix('game')->group(function () {
-        Route::get('/overview', \App\Http\Controllers\Api\Game\GameOverviewController::class);
+        Route::get('/overview', GameOverviewController::class);
 
-        Route::post('/rooms', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'store'])->middleware('throttle:20,1');
-        Route::post('/rooms/lookup', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'lookup'])->middleware('throttle:30,1');
-        Route::post('/rooms/join', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'join'])->middleware('throttle:30,1');
+        Route::post('/rooms', [GameRoomController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/rooms/lookup', [GameRoomController::class, 'lookup'])->middleware('throttle:30,1');
+        Route::post('/rooms/join', [GameRoomController::class, 'join'])->middleware('throttle:30,1');
 
         Route::middleware('throttle:240,1')->group(function () {
-            Route::get('/rooms/{room}/match', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'show'])->where('room', '[A-Za-z0-9]{6}');
-            Route::post('/rooms/{room}/start', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'start'])->where('room', '[A-Za-z0-9]{6}');
-            Route::post('/rooms/{room}/answer', [\App\Http\Controllers\Api\Game\GameMatchController::class, 'answer'])->where('room', '[A-Za-z0-9]{6}');
+            Route::get('/rooms/{room}/match', [GameMatchController::class, 'show']);
+            Route::post('/rooms/{room}/start', [GameMatchController::class, 'start']);
+            Route::post('/rooms/{room}/answer', [GameMatchController::class, 'answer']);
+            Route::post('/rooms/{room}/heartbeat', [GamePresenceController::class, 'heartbeat']);
         });
 
         Route::middleware('throttle:120,1')->group(function () {
-            Route::get('/rooms/{room}', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'show'])->where('room', '[A-Za-z0-9]{6}');
-            Route::post('/rooms/{room}/ready', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'ready'])->where('room', '[A-Za-z0-9]{6}');
-            Route::post('/rooms/{room}/leave', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'leave'])->where('room', '[A-Za-z0-9]{6}');
-            Route::delete('/rooms/{room}', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'cancel'])->where('room', '[A-Za-z0-9]{6}');
+            Route::get('/rooms/{room}', [GameRoomController::class, 'show']);
+            Route::post('/rooms/{room}/ready', [GameRoomController::class, 'ready']);
+            Route::post('/rooms/{room}/leave', [GameRoomController::class, 'leave']);
+            Route::delete('/rooms/{room}', [GameRoomController::class, 'cancel']);
         });
     });
+
     // Khusus Super Admin
     Route::middleware(['role:super_admin', 'throttle:120,1'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => response()->json(['message' => 'pong']));

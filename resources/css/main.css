@@ -13,6 +13,7 @@
 @import './game.css';
 @import './arena.css';
 @import './setup.css';
+@import './realtime.css';
 
 body {
     font-family: var(--font-family);

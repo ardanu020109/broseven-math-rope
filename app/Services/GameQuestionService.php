@@ -60,6 +60,8 @@ class GameQuestionService
 
         $match->increment('question_count');
 
+        app(GameBroadcaster::class)->questionGenerated($match, $question);
+
         return $question;
     }
 

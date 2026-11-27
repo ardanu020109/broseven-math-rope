@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import * as api from '@/services/authService';
+import { destroyEcho } from '@/services/echo';
 
 export const useAuthStore = defineStore('auth', () => {
     const user = ref(null);
@@ -36,10 +37,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     function clear() {
+        destroyEcho();
         user.value = null;
     }
 
     async function login(payload) {
+        destroyEcho();
         const response = await api.login(payload);
         user.value = response.data;
 
@@ -47,6 +50,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     async function register(payload) {
+        destroyEcho();
         const response = await api.register(payload);
         user.value = response.data;
 
@@ -59,6 +63,7 @@ export const useAuthStore = defineStore('auth', () => {
         } catch {
             // Sesi mungkin sudah berakhir; tetap bersihkan state lokal.
         } finally {
+            destroyEcho();
             user.value = null;
         }
     }

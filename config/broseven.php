@@ -30,4 +30,11 @@ return [
         'wrong_penalty' => 1,
     ],
 
+    'presence' => [
+        'heartbeat_seconds' => 4,
+        'disconnect_after' => 10,
+        'forfeit_after' => 30,
+        'idle_room_after' => 60,
+    ],
+
 ];

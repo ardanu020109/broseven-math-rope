@@ -4,14 +4,14 @@ import { useRoute, useRouter } from 'vue-router';
 import UserLayout from '@/layouts/UserLayout.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
+import ConnectionBadge from '@/components/game/ConnectionBadge.vue';
 import GameArena from '@/components/game/GameArena.vue';
 import GameCountdown from '@/components/game/GameCountdown.vue';
 import GameResultCard from '@/components/game/GameResultCard.vue';
 import MathQuestionPanel from '@/components/game/MathQuestionPanel.vue';
 import { getMatch, leaveRoom, submitAnswer } from '@/services/gameService';
+import { useRoomRealtime } from '@/composables/useRoomRealtime';
 import { useToastStore } from '@/stores/toast';
-
-const POLL_MS = 1000;
 
 const route = useRoute();
 const router = useRouter();
@@ -21,25 +21,35 @@ const code = computed(() => String(route.params.code ?? '').toUpperCase());
 const state = ref(null);
 const loading = ref(true);
 const sending = ref(false);
-const connected = ref(true);
 const nowMs = ref(Date.now());
 const flash = ref(null);
 const leaveOpen = ref(false);
 const leaving = ref(false);
 
 let offset = 0;
-let pollTimer = null;
 let tickTimer = null;
 let flashTimer = null;
 let inFlight = false;
+let dirty = false;
 let active = true;
 const fired = new Set();
+
+const { connection, peers, limits, start: startRealtime, stop: stopRealtime } = useRoomRealtime({
+    getCode: () => code.value,
+    refresh: fetchState,
+    onEvent: handleEvent,
+    onForbidden: leaveToDashboard,
+    fastMs: 1000,
+    slowMs: 8000,
+});
 
 const finished = computed(() => ['finished', 'abandoned'].includes(state.value?.status));
 const isLive = computed(() => ['countdown', 'playing'].includes(state.value?.status));
 const me = computed(() => state.value?.players.find((p) => p.is_me) ?? null);
 const opponent = computed(() => state.value?.players.find((p) => !p.is_me) ?? null);
 const question = computed(() => state.value?.question ?? null);
+const opponentOffline = computed(() => Boolean(opponent.value) && peers.value[opponent.value.user_id] === false);
+
 const modeLabel = computed(() => {
     const s = state.value?.settings;
 
@@ -76,9 +86,19 @@ const lastResultText = computed(() => {
 
 function stopAll() {
     active = false;
-    clearInterval(pollTimer);
     clearInterval(tickTimer);
     clearTimeout(flashTimer);
+    stopRealtime();
+}
+
+async function leaveToDashboard() {
+    if (!active) {
+        return;
+    }
+
+    stopAll();
+    toast.error('Pertandingan tidak ditemukan atau kamu bukan anggotanya.');
+    await router.replace({ name: 'dashboard' });
 }
 
 function applyState(next) {
@@ -87,13 +107,19 @@ function applyState(next) {
     state.value = next;
 
     if (['finished', 'abandoned'].includes(next.status)) {
-        clearInterval(pollTimer);
         clearInterval(tickTimer);
+        stopRealtime();
     }
 }
 
 async function fetchState() {
-    if (inFlight || !active) {
+    if (!active) {
+        return;
+    }
+
+    if (inFlight) {
+        dirty = true;
+
         return;
     }
 
@@ -101,29 +127,44 @@ async function fetchState() {
 
     try {
         applyState((await getMatch(code.value)).data);
-        connected.value = true;
     } catch (error) {
         const status = error.response?.status;
 
         if (status === 404 && error.response?.data?.code === 'no_match') {
             stopAll();
             await router.replace({ name: 'room', params: { code: code.value } });
-
-            return;
+        } else if (status === 403 || status === 404) {
+            await leaveToDashboard();
         }
-
-        if (status === 403 || status === 404) {
-            stopAll();
-            toast.error('Pertandingan tidak ditemukan atau kamu bukan anggotanya.');
-            await router.replace({ name: 'dashboard' });
-
-            return;
-        }
-
-        connected.value = false;
     } finally {
         inFlight = false;
         loading.value = false;
+
+        if (dirty && active) {
+            dirty = false;
+            fetchState();
+        }
+    }
+}
+
+function handleEvent(name, payload) {
+    if (name === 'RopePositionUpdated' && state.value?.status === 'playing') {
+        // Pembaruan instan tali dan skor; state lengkap menyusul dari server.
+        state.value = {
+            ...state.value,
+            rope_position: payload.rope_position,
+            players: state.value.players.map((p) => {
+                const fresh = payload.players.find((x) => x.user_id === p.user_id);
+
+                return fresh
+                    ? { ...p, score: fresh.score, correct_answers: fresh.correct_answers, wrong_answers: fresh.wrong_answers }
+                    : p;
+            }),
+        };
+    } else if (name === 'PlayerDisconnected' && payload.user_id !== me.value?.user_id) {
+        toast.warning('Lawan terputus dari pertandingan.');
+    } else if (name === 'PlayerReconnected' && payload.user_id !== me.value?.user_id) {
+        toast.success('Lawan tersambung kembali.');
     }
 }
 
@@ -224,7 +265,7 @@ onMounted(async () => {
     await fetchState();
 
     if (active && state.value && !finished.value) {
-        pollTimer = setInterval(fetchState, POLL_MS);
+        startRealtime();
     }
 });
 
@@ -244,14 +285,19 @@ onBeforeUnmount(stopAll);
 
                 <div class="play-head__actions">
                     <span class="chip">{{ modeLabel }}</span>
-                    <span class="badge" :class="connected ? 'badge--success' : 'badge--danger'">
-                        {{ connected ? 'Terhubung' : 'Koneksi terputus' }}
-                    </span>
+                    <ConnectionBadge v-if="!finished" :state="connection" />
                     <button v-if="isLive" type="button" class="btn btn--outline-danger btn--sm" @click="leaveOpen = true">
                         Menyerah
                     </button>
                 </div>
             </header>
+
+            <div v-if="opponentOffline && isLive" class="banner banner--warn" role="status">
+                <span>
+                    {{ opponent?.name }} terputus. Jika tidak kembali dalam sekitar {{ limits.forfeit_after }} detik,
+                    kamu menang otomatis.
+                </span>
+            </div>
 
             <GameArena :rope-position="state.rope_position" :win-position="state.win_position" :players="state.players" />
 

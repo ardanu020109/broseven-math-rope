@@ -36,6 +36,7 @@ class GameResultService
         ]);
 
         $match->room->update(['status' => RoomStatus::Finished, 'finished_at' => $now]);
+        app(GameBroadcaster::class)->finished($match);
 
         if ($countStats && $winner) {
             $this->recordStatistics($players, $now);

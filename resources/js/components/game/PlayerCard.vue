@@ -22,6 +22,7 @@ defineProps({
                 <span class="badge" :class="player.is_ready ? 'badge--success' : 'badge--muted'">
                     {{ player.is_ready ? 'Siap' : 'Belum siap' }}
                 </span>
+                <span v-if="player.is_connected === false" class="badge badge--danger">Terputus</span>
             </div>
         </template>
 

@@ -1,0 +1,28 @@
+.conn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+}
+
+.conn__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.conn--live { background: rgba(18, 161, 80, 0.12); color: #0b6b35; }
+.conn--live .conn__dot { animation: pulse 1.6s ease-in-out infinite; }
+.conn--wait { background: rgba(245, 166, 35, 0.18); color: #8a5a00; }
+.conn--off { background: rgba(237, 1, 1, 0.1); color: var(--color-dark-red); }
+
+.banner--warn {
+    background: rgba(245, 166, 35, 0.15);
+    border-color: rgba(245, 166, 35, 0.5);
+    color: #8a5a00;
+}

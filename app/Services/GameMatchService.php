@@ -74,6 +74,8 @@ class GameMatchService
 
             $room->update(['status' => RoomStatus::Playing, 'started_at' => now()]);
 
+            app(GameBroadcaster::class)->countdownStarted($room, $match);
+
             return $match;
         });
     }
@@ -272,6 +274,8 @@ class GameMatchService
 
         if ($match->status === MatchStatus::Countdown && $now->gte($match->countdown_ends_at)) {
             $match->update(['status' => MatchStatus::Playing, 'started_at' => $match->countdown_ends_at]);
+
+            app(GameBroadcaster::class)->gameStarted($match);
 
             foreach ($this->ownerIds($match) as $ownerId) {
                 $this->questions->issue($match, $match->countdown_ends_at, $ownerId);

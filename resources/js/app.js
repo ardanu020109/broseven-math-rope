@@ -8,6 +8,11 @@ import router from './router';
 import { useAuthStore } from './stores/auth';
 import { useSiteStore } from './stores/site';
 import { useToastStore } from './stores/toast';
+import { configureEcho } from '@laravel/echo-vue';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 
 const app = createApp(App);
 

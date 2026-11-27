@@ -4,15 +4,15 @@ import { useRoute, useRouter } from 'vue-router';
 import UserLayout from '@/layouts/UserLayout.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
+import ConnectionBadge from '@/components/game/ConnectionBadge.vue';
 import PlayerCard from '@/components/game/PlayerCard.vue';
 import RoomCodeBadge from '@/components/game/RoomCodeBadge.vue';
 import RoomSettingsSummary from '@/components/game/RoomSettingsSummary.vue';
 import { cancelRoom, getRoom, leaveRoom, setReady, startMatch } from '@/services/gameService';
+import { useRoomRealtime } from '@/composables/useRoomRealtime';
 import { STATUS_BADGES, STATUS_LABELS } from '@/constants/game';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
-
-const POLL_MS = 2000;
 
 const route = useRoute();
 const router = useRouter();
@@ -25,9 +25,18 @@ const loading = ref(true);
 const busy = ref(false);
 const leaveOpen = ref(false);
 
-let timer = null;
 let inFlight = false;
+let dirty = false;
 let redirected = false;
+
+const { connection, limits, start: startRealtime, stop: stopRealtime } = useRoomRealtime({
+    getCode: () => code.value,
+    refresh: fetchRoom,
+    onEvent: handleEvent,
+    onForbidden: backToDashboard,
+    fastMs: 2000,
+    slowMs: 10000,
+});
 
 const me = computed(() => room.value?.players.find((p) => p.user_id === auth.user?.id) ?? null);
 const leftPlayer = computed(() => room.value?.players.find((p) => p.side === 'left') ?? null);
@@ -61,24 +70,31 @@ const statusText = computed(() => {
         : 'Kedua pemain sudah masuk. Tekan Ready jika kamu siap.';
 });
 
-function stopPolling() {
-    clearInterval(timer);
-    timer = null;
-}
+async function backToDashboard() {
+    if (redirected) {
+        return;
+    }
 
-function startPolling() {
-    stopPolling();
-    timer = setInterval(fetchRoom, POLL_MS);
+    redirected = true;
+    stopRealtime();
+    toast.error('Room tidak ditemukan atau kamu bukan anggotanya.');
+    await router.replace({ name: 'dashboard' });
 }
 
 async function goToGame() {
     redirected = true;
-    stopPolling();
+    stopRealtime();
     await router.replace({ name: 'game', params: { code: code.value } });
 }
 
 async function fetchRoom() {
-    if (inFlight || redirected) {
+    if (redirected) {
+        return;
+    }
+
+    if (inFlight) {
+        dirty = true;
+
         return;
     }
 
@@ -90,25 +106,35 @@ async function fetchRoom() {
 
         if (['playing', 'finished'].includes(response.data.status)) {
             await goToGame();
-
-            return;
-        }
-
-        if (response.data.status === 'cancelled') {
-            stopPolling();
+        } else if (response.data.status === 'cancelled') {
+            stopRealtime();
         }
     } catch (error) {
         const status = error.response?.status;
 
         if (status === 403 || status === 404) {
-            redirected = true;
-            stopPolling();
-            toast.error('Room tidak ditemukan atau kamu bukan anggotanya.');
-            await router.replace({ name: 'dashboard' });
+            await backToDashboard();
         }
     } finally {
         inFlight = false;
         loading.value = false;
+
+        if (dirty && !redirected) {
+            dirty = false;
+            fetchRoom();
+        }
+    }
+}
+
+function handleEvent(name, payload) {
+    const mine = auth.user?.id;
+
+    if (name === 'PlayerJoinedRoom' && payload.player?.user_id !== mine) {
+        toast.info(`${payload.player.name} bergabung ke room.`);
+    } else if (name === 'PlayerDisconnected' && payload.user_id !== mine) {
+        toast.warning('Lawan terputus dari room.');
+    } else if (name === 'PlayerReconnected' && payload.user_id !== mine) {
+        toast.success('Lawan tersambung kembali.');
     }
 }
 
@@ -118,15 +144,14 @@ async function start() {
     room.value = null;
     await fetchRoom();
 
-    if (room.value && !isCancelled.value && !redirected) {
-        startPolling();
+    if (room.value && !redirected && room.value.status !== 'cancelled') {
+        startRealtime();
     }
 }
 
 onMounted(start);
 onBeforeUnmount(() => {
     redirected = true;
-    stopPolling();
 });
 watch(code, start);
 
@@ -171,7 +196,7 @@ async function confirmLeave() {
     try {
         const response = room.value.is_host ? await cancelRoom(code.value) : await leaveRoom(code.value);
         redirected = true;
-        stopPolling();
+        stopRealtime();
         toast.success(response.message);
         await router.replace({ name: 'dashboard' });
     } catch (error) {
@@ -193,7 +218,10 @@ async function confirmLeave() {
                     <span class="section__eyebrow">Room multiplayer</span>
                     <h1>Arena Tarik Tambang</h1>
                 </div>
-                <span class="badge" :class="STATUS_BADGES[room.status]">{{ STATUS_LABELS[room.status] }}</span>
+                <div class="play-head__actions">
+                    <ConnectionBadge :state="connection" />
+                    <span class="badge" :class="STATUS_BADGES[room.status]">{{ STATUS_LABELS[room.status] }}</span>
+                </div>
             </header>
 
             <section class="card room-code">
@@ -213,7 +241,12 @@ async function confirmLeave() {
             </section>
 
             <section class="card room-status">
-                <p class="room-status__text" role="status">{{ statusText }}</p>
+                <div>
+                    <p class="room-status__text" role="status">{{ statusText }}</p>
+                    <p v-if="!isCancelled" class="field__hint">
+                        Pemain yang tidak aktif lebih dari {{ limits.idle_room_after }} detik dikeluarkan otomatis.
+                    </p>
+                </div>
 
                 <div class="room-status__actions">
                     <template v-if="!isCancelled">
