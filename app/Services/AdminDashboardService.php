@@ -36,7 +36,7 @@ class AdminDashboardService
 
             $activity[] = [
                 'date' => $key,
-                'label' => $date->translatedFormat('d M'),
+                'label' => $date->format('d/m'),
                 'matches' => (int) ($matchesByDay[$key] ?? 0),
                 'new_users' => (int) ($usersByDay[$key] ?? 0),
             ];

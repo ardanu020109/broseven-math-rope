@@ -4,6 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue';
 import AppModal from '@/components/common/AppModal.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
+import DateField from '@/components/common/DateField.vue';
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
@@ -154,8 +155,8 @@ async function toggleStatus() {
         <div class="toolbar">
             <FormInput v-model="filters.search" label="Cari" name="search" placeholder="Nama, username, atau email" />
             <FormSelect v-model="filters.status" label="Status" :options="statusOptions" />
-            <FormInput v-model="filters.registered_from" label="Terdaftar dari" type="date" name="registered_from" />
-            <FormInput v-model="filters.registered_to" label="Sampai" type="date" name="registered_to" />
+            <DateField v-model="filters.registered_from" label="Terdaftar dari" name="registered_from" :max="filters.registered_to" />
+            <DateField v-model="filters.registered_to" label="Sampai" name="registered_to" align="end" :min="filters.registered_from" />
             <button type="button" class="btn btn--outline btn--sm" :disabled="!hasFilters" @click="resetFilters">Reset</button>
         </div>
 
@@ -187,7 +188,7 @@ async function toggleStatus() {
                                         <div class="user-cell__name">{{ user.name }}</div>
                                         <div class="user-cell__sub">
                                             @{{ user.username ?? '-' }}
-                                            <span v-if="user.is_super_admin"> · Super Admin</span>
+                                            <span v-if="user.is_super_admin"> Â· Super Admin</span>
                                         </div>
                                     </div>
                                 </div>

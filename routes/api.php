@@ -31,6 +31,21 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/avatar', [AccountController::class, 'deleteAvatar']);
     });
 
+    // Khusus pemain: game dan room multiplayer
+    Route::middleware('role:user')->prefix('game')->group(function () {
+        Route::get('/overview', \App\Http\Controllers\Api\Game\GameOverviewController::class);
+
+        Route::post('/rooms', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/rooms/lookup', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'lookup'])->middleware('throttle:30,1');
+        Route::post('/rooms/join', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'join'])->middleware('throttle:30,1');
+
+        Route::middleware('throttle:120,1')->group(function () {
+            Route::get('/rooms/{room}', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'show'])->where('room', '[A-Za-z0-9]{6}');
+            Route::post('/rooms/{room}/ready', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'ready'])->where('room', '[A-Za-z0-9]{6}');
+            Route::post('/rooms/{room}/leave', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'leave'])->where('room', '[A-Za-z0-9]{6}');
+            Route::delete('/rooms/{room}', [\App\Http\Controllers\Api\Game\GameRoomController::class, 'cancel'])->where('room', '[A-Za-z0-9]{6}');
+        });
+    });
     // Khusus Super Admin
     Route::middleware(['role:super_admin', 'throttle:120,1'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => response()->json(['message' => 'pong']));
