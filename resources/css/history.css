@@ -1,0 +1,249 @@
+/* ===== Filter ===== */
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: var(--space-3);
+    align-items: end;
+    margin-bottom: var(--space-4);
+}
+
+/* ===== Riwayat pertandingan ===== */
+.match-list {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.match-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-left: 6px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.match-row:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.match-row--win { border-left-color: var(--color-success); }
+.match-row--loss { border-left-color: var(--color-red); }
+
+.match-row__result {
+    min-width: 76px;
+    text-align: center;
+}
+
+.match-row__opp {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.match-row__name {
+    overflow: hidden;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-navy);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.match-row__sub {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.match-row__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.match-row__meta {
+    text-align: right;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+}
+
+.match-row__meta strong {
+    color: var(--color-navy);
+}
+
+.match-row--compact {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: var(--space-3);
+}
+
+.match-row--compact .match-row__chips {
+    display: none;
+}
+
+.match-row--compact:hover {
+    transform: none;
+}
+
+@media (max-width: 760px) {
+    .match-row {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .match-row .match-row__chips,
+    .match-row .match-row__meta {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    .match-row--compact .match-row__meta {
+        grid-column: auto;
+        text-align: right;
+    }
+}
+
+/* ===== Leaderboard ===== */
+.lb {
+    width: 100%;
+    min-width: 440px;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.lb th,
+.lb td {
+    padding: 0.7rem 0.75rem;
+    text-align: left;
+    border-top: 1px solid var(--color-border);
+}
+
+.lb thead th {
+    border-top: 0;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.lb__num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.lb tr.is-me {
+    background: rgba(14, 73, 181, 0.07);
+}
+
+.lb tr.is-me td:first-child {
+    box-shadow: inset 4px 0 0 var(--color-blue);
+}
+
+.rank {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--color-bg);
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+}
+
+.rank--1 { background: linear-gradient(135deg, #ffe27a, #f5a623); }
+.rank--2 { background: linear-gradient(135deg, #f1f4f8, #b8c2d1); }
+.rank--3 { background: linear-gradient(135deg, #f6c9a0, #cd7f32); }
+
+.standing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--gradient-hero);
+    color: var(--color-white);
+}
+
+.standing__rank {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1;
+}
+
+.standing p {
+    color: var(--color-cyan);
+    font-size: var(--font-size-sm);
+}
+
+/* ===== Statistik admin ===== */
+.bar-list {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) 72px;
+    gap: var(--space-3);
+    align-items: center;
+    font-size: var(--font-size-sm);
+}
+
+.bar-row small {
+    display: block;
+    color: var(--color-text-muted);
+}
+
+.bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(14, 73, 181, 0.12);
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gradient-primary);
+    transition: width var(--transition-slow);
+}
+
+.bar-row__value {
+    text-align: right;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-navy);
+}
+
+@media (max-width: 520px) {
+    .bar-row {
+        grid-template-columns: 1fr 64px;
+    }
+
+    .bar-row .bar {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+}
+
+/* ===== Topbar pemain di layar sempit ===== */
+@media (max-width: 720px) {
+    .topbar__nav {
+        overflow-x: auto;
+    }
+
+    .topbar__link {
+        padding: 0.45rem 0.7rem;
+        white-space: nowrap;
+    }
+}

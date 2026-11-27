@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\FaqController;
+use App\Http\Controllers\Api\Admin\GameStatsController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\Admin\WebsiteSettingController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Game\GameHistoryController;
 use App\Http\Controllers\Api\Game\GameMatchController;
+use App\Http\Controllers\Api\Game\LeaderboardController;
 use App\Http\Controllers\Api\Game\GameOverviewController;
 use App\Http\Controllers\Api\Game\GamePresenceController;
 use App\Http\Controllers\Api\Game\GameRoomController;
@@ -43,6 +46,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Khusus pemain: game dan room multiplayer
     Route::middleware('role:user')->prefix('game')->group(function () {
         Route::get('/overview', GameOverviewController::class);
+        Route::get('/history', GameHistoryController::class)->middleware('throttle:60,1');
+        Route::get('/leaderboard', LeaderboardController::class)->middleware('throttle:60,1');
 
         Route::post('/rooms', [GameRoomController::class, 'store'])->middleware('throttle:20,1');
         Route::post('/rooms/lookup', [GameRoomController::class, 'lookup'])->middleware('throttle:30,1');
@@ -67,6 +72,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware(['role:super_admin', 'throttle:120,1'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => response()->json(['message' => 'pong']));
         Route::get('/dashboard', DashboardController::class);
+        Route::get('/game-stats', GameStatsController::class);
 
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/users/{user}', [UserController::class, 'show']);

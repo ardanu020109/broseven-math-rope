@@ -13,6 +13,8 @@ const loggingOut = ref(false);
 
 const links = [
     { label: 'Dashboard', to: { name: 'dashboard' } },
+    { label: 'Riwayat', to: { name: 'history' } },
+    { label: 'Peringkat', to: { name: 'leaderboard' } },
     { label: 'Akun', to: { name: 'account' } },
 ];
 

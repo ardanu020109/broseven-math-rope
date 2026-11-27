@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router';
 import UserLayout from '@/layouts/UserLayout.vue';
 import UserAvatar from '@/components/common/UserAvatar.vue';
 import StatCard from '@/components/common/StatCard.vue';
-import EmptyState from '@/components/common/EmptyState.vue';
+import RecentMatches from '@/components/game/RecentMatches.vue';
+import LeaderboardPanel from '@/components/game/LeaderboardPanel.vue';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import ArenaPreview from '@/components/public/ArenaPreview.vue';
 import GameSetupPanel from '@/components/game/GameSetupPanel.vue';
@@ -167,6 +168,8 @@ function playNow() {
                 <StatCard label="Kemenangan" :value="overview.statistics.wins" icon="🏆" tone="green" />
                 <StatCard label="Kekalahan" :value="overview.statistics.losses" icon="💥" tone="red" />
                 <StatCard label="Win rate" :value="`${overview.statistics.win_rate}%`" icon="📈" tone="navy" />
+                <StatCard label="Peringkat" :value="overview.rank ? '#' + overview.rank : '-'" icon="🥇" tone="cyan" hint="berdasarkan kemenangan" />
+                <StatCard label="Akurasi jawaban" :value="overview.statistics.accuracy === null ? '-' : overview.statistics.accuracy + '%'" icon="🎯" tone="blue" />
             </div>
 
             <div class="game-grid">
@@ -191,12 +194,12 @@ function playNow() {
             <div class="game-grid game-grid--even">
                 <section class="card">
                     <h2 class="card__title">Riwayat pertandingan</h2>
-                    <EmptyState title="Belum ada pertandingan" description="Riwayat pertandinganmu akan muncul di sini setelah kamu bermain." icon="🕘" />
+                    <RecentMatches />
                 </section>
 
                 <section class="card">
                     <h2 class="card__title">Leaderboard</h2>
-                    <EmptyState title="Peringkat belum tersedia" description="Peringkat pemain akan tampil di sini." icon="🥇" />
+                    <LeaderboardPanel />
                 </section>
             </div>
         </template>

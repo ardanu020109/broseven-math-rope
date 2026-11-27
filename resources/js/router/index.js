@@ -49,6 +49,18 @@ const routes = [
         meta: { requiresAuth: true, role: 'user' },
     },
     {
+        path: '/history',
+        name: 'history',
+        component: () => import('@/pages/user/HistoryPage.vue'),
+        meta: { requiresAuth: true, role: 'user' },
+    },
+    {
+        path: '/leaderboard',
+        name: 'leaderboard',
+        component: () => import('@/pages/user/LeaderboardPage.vue'),
+        meta: { requiresAuth: true, role: 'user' },
+    },
+    {
         path: '/account',
         name: 'account',
         component: () => import('@/pages/user/AccountPage.vue'),
@@ -65,6 +77,12 @@ const routes = [
         path: '/admin/users',
         name: 'admin.users',
         component: () => import('@/pages/admin/AdminUsersPage.vue'),
+        meta: { requiresAuth: true, role: 'super_admin' },
+    },
+    {
+        path: '/admin/game-stats',
+        name: 'admin.game-stats',
+        component: () => import('@/pages/admin/AdminGameStatsPage.vue'),
         meta: { requiresAuth: true, role: 'super_admin' },
     },
     {

@@ -30,6 +30,11 @@ return [
         'wrong_penalty' => 1,
     ],
 
+    'leaderboard' => [
+        'min_matches_for_rate' => 5,
+        'max_entries' => 50,
+    ],
+
     'presence' => [
         'heartbeat_seconds' => 4,
         'disconnect_after' => 10,
