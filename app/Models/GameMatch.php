@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MatchStatus;
 use App\Enums\PlayerSide;
+use App\Enums\QuestionMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,7 @@ class GameMatch extends Model
         'operations',
         'win_position',
         'question_time_limit',
+        'question_mode',
         'wrong_answer_penalty',
         'rope_position',
         'question_count',
@@ -38,6 +40,7 @@ class GameMatch extends Model
             'operations' => 'array',
             'win_position' => 'integer',
             'question_time_limit' => 'integer',
+            'question_mode' => QuestionMode::class,
             'wrong_answer_penalty' => 'boolean',
             'rope_position' => 'integer',
             'question_count' => 'integer',

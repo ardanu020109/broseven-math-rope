@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\MathOperation;
+use App\Enums\QuestionMode;
 use App\Models\GameMatch;
 use App\Models\GameQuestion;
 use Carbon\CarbonInterface;
@@ -13,14 +14,23 @@ class GameQuestionService
     {
     }
 
-    public function current(GameMatch $match): ?GameQuestion
+    /** 0 = soal bersama (mode sama), selain itu id pemain (mode berbeda). */
+    public function ownerKey(GameMatch $match, ?int $userId): int
     {
-        return $match->questions()->where('number', $match->question_count)->first();
+        return $match->question_mode === QuestionMode::Different ? (int) $userId : 0;
     }
 
-    public function issue(GameMatch $match, CarbonInterface $issuedAt): GameQuestion
+    public function current(GameMatch $match, int $ownerId = 0): ?GameQuestion
     {
-        $previous = $this->current($match);
+        return $match->questions()
+            ->where('owner_id', $ownerId)
+            ->orderByDesc('number')
+            ->first();
+    }
+
+    public function issue(GameMatch $match, CarbonInterface $issuedAt, int $ownerId = 0): GameQuestion
+    {
+        $previous = $this->current($match, $ownerId);
         $operations = $match->operations;
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
@@ -37,10 +47,9 @@ class GameQuestionService
             }
         }
 
-        $number = $match->question_count + 1;
-
         $question = $match->questions()->create([
-            'number' => $number,
+            'owner_id' => $ownerId,
+            'number' => ($previous?->number ?? 0) + 1,
             'operation' => $operation,
             'operand_a' => $problem['a'],
             'operand_b' => $problem['b'],
@@ -49,7 +58,7 @@ class GameQuestionService
             'expires_at' => $issuedAt->copy()->addSeconds($match->question_time_limit),
         ]);
 
-        $match->update(['question_count' => $number]);
+        $match->increment('question_count');
 
         return $question;
     }

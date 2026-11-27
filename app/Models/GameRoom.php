@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\QuestionMode;
 use App\Enums\RoomStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ class GameRoom extends Model
         'operations',
         'win_position',
         'question_time_limit',
+        'question_mode',
         'wrong_answer_penalty',
         'started_at',
         'finished_at',
@@ -36,6 +38,7 @@ class GameRoom extends Model
             'operations' => 'array',
             'win_position' => 'integer',
             'question_time_limit' => 'integer',
+            'question_mode' => QuestionMode::class,
             'wrong_answer_penalty' => 'boolean',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
@@ -48,9 +51,7 @@ class GameRoom extends Model
         return 'code';
     }
 
-    /**
-     * Kode room acak 6 karakter tanpa karakter yang mudah tertukar (0/O, 1/I).
-     */
+    /** Kode room acak tanpa karakter yang mudah tertukar (0/O, 1/I). */
     public static function generateCode(): string
     {
         $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -69,10 +70,7 @@ class GameRoom extends Model
 
     public function scopeOpen(Builder $query): Builder
     {
-        return $query->whereIn('status', [
-            RoomStatus::Waiting->value,
-            RoomStatus::Ready->value,
-        ]);
+        return $query->whereIn('status', [RoomStatus::Waiting->value, RoomStatus::Ready->value]);
     }
 
     public function scopeActive(Builder $query): Builder
@@ -106,11 +104,6 @@ class GameRoom extends Model
 
     public function questions(): HasManyThrough
     {
-        return $this->hasManyThrough(
-            GameQuestion::class,
-            GameMatch::class,
-            'game_room_id',
-            'game_match_id'
-        );
+        return $this->hasManyThrough(GameQuestion::class, GameMatch::class, 'game_room_id', 'game_match_id');
     }
 }

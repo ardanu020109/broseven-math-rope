@@ -30,6 +30,11 @@ class GameOverviewController extends Controller
                 'max_level' => (int) config('broseven.game.max_level'),
                 'default_level' => (int) config('broseven.game.default_level'),
                 'presets' => config('broseven.game.level_presets'),
+                'min_time' => (int) config('broseven.game.min_time'),
+                'max_time' => (int) config('broseven.game.max_time'),
+                'default_time' => (int) config('broseven.game.question_time_limit'),
+                'time_presets' => config('broseven.game.time_presets'),
+                'default_question_mode' => config('broseven.game.default_question_mode'),
             ],
         ]]);
     }

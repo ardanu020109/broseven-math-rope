@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import UserLayout from '@/layouts/UserLayout.vue';
 import UserAvatar from '@/components/common/UserAvatar.vue';
@@ -28,22 +28,33 @@ const joinOpen = ref(false);
 const highlight = ref(false);
 const setupEl = ref(null);
 
-const setup = reactive({
+// Harus ref (bukan reactive const) agar v-model dapat mengganti nilainya.
+const setup = ref({
     level: 10,
     operations: ['multiplication', 'addition'],
     wrong_answer_penalty: false,
+    question_mode: 'same',
+    question_time_limit: 15,
 });
 
 function applyLastSettings(data) {
-    const { min_level: min, max_level: max, default_level: fallback } = data.limits;
-    const last = data.last_settings;
+    const { limits } = data;
+    const last = data.last_settings ?? {};
     const validOps = OPERATIONS.map((op) => op.value);
+    const ops = Array.isArray(last.operations) ? last.operations.filter((op) => validOps.includes(op)) : [];
 
-    setup.level = Math.min(Math.max(Number(last?.level) || fallback, min), max);
-
-    const ops = Array.isArray(last?.operations) ? last.operations.filter((op) => validOps.includes(op)) : [];
-    setup.operations = ops.length ? ops : ['multiplication', 'addition'];
-    setup.wrong_answer_penalty = Boolean(last?.wrong_answer_penalty);
+    setup.value = {
+        level: Math.min(Math.max(Number(last.level) || limits.default_level, limits.min_level), limits.max_level),
+        operations: ops.length ? ops : ['multiplication', 'addition'],
+        wrong_answer_penalty: Boolean(last.wrong_answer_penalty),
+        question_mode: ['same', 'different'].includes(last.question_mode)
+            ? last.question_mode
+            : limits.default_question_mode,
+        question_time_limit: Math.min(
+            Math.max(Number(last.question_time_limit) || limits.default_time, limits.min_time),
+            limits.max_time,
+        ),
+    };
 }
 
 async function load() {
@@ -79,7 +90,7 @@ async function createFromSetup() {
         return;
     }
 
-    if (!setup.operations.length) {
+    if (!setup.value.operations.length) {
         toast.warning('Pilih minimal satu jenis operasi.');
         focusSetup();
 
@@ -90,7 +101,7 @@ async function createFromSetup() {
     creating.value = true;
 
     try {
-        const response = await createRoom({ ...setup, operations: [...setup.operations] });
+        const response = await createRoom({ ...setup.value, operations: [...setup.value.operations] });
         toast.success(response.message);
         await openRoom(response.data.code);
     } catch (error) {

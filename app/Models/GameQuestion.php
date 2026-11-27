@@ -13,6 +13,7 @@ class GameQuestion extends Model
 
     protected $fillable = [
         'game_match_id',
+        'owner_id',
         'number',
         'operation',
         'operand_a',
@@ -30,6 +31,7 @@ class GameQuestion extends Model
     protected function casts(): array
     {
         return [
+            'owner_id' => 'integer',
             'number' => 'integer',
             'operation' => MathOperation::class,
             'operand_a' => 'integer',

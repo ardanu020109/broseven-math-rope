@@ -7,6 +7,7 @@ const props = defineProps({
     limitMs: { type: Number, default: 15000 },
     sending: { type: Boolean, default: false },
     canAnswer: { type: Boolean, default: false },
+    mode: { type: String, default: 'same' },
 });
 
 const emit = defineEmits(['submit']);
@@ -54,7 +55,9 @@ function submit() {
             <div class="timer" role="progressbar" aria-label="Sisa waktu soal" :aria-valuenow="seconds" aria-valuemin="0">
                 <div class="timer__bar" :class="{ 'timer__bar--low': percent <= 25 }" :style="{ width: `${percent}%` }"></div>
             </div>
-            <p class="question__meta">Soal #{{ question.number }} · sisa {{ seconds }} detik</p>
+            <p class="question__meta">
+                {{ mode === 'different' ? 'Soal pribadimu' : 'Soal' }} #{{ question.number }} · sisa {{ seconds }} detik
+            </p>
 
             <div v-if="question.started" class="question__text">{{ question.text }} = ?</div>
             <div v-else class="question__text question__text--wait">Bersiap...</div>
@@ -81,6 +84,7 @@ function submit() {
                 {{ question.my_correct ? 'Jawabanmu benar!' : 'Jawabanmu salah. Menunggu lawan atau soal berikutnya.' }}
             </p>
             <p v-else-if="question.opponent_answered" class="question__note">Lawan sudah menjawab, cepat!</p>
+            <p v-else-if="mode === 'different'" class="question__note">Soalmu berbeda dari lawan. Jawab tanpa menunggu.</p>
         </template>
 
         <p v-else class="question__note">Menyiapkan soal...</p>

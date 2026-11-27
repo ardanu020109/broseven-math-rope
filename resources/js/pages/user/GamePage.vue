@@ -40,6 +40,11 @@ const isLive = computed(() => ['countdown', 'playing'].includes(state.value?.sta
 const me = computed(() => state.value?.players.find((p) => p.is_me) ?? null);
 const opponent = computed(() => state.value?.players.find((p) => !p.is_me) ?? null);
 const question = computed(() => state.value?.question ?? null);
+const modeLabel = computed(() => {
+    const s = state.value?.settings;
+
+    return `${s?.question_mode === 'different' ? 'Soal berbeda' : 'Soal sama'} · ${s?.question_time_limit ?? 15} dtk`;
+});
 
 const countdownSeconds = computed(() =>
     Math.max(0, Math.ceil(((state.value?.countdown_ends_at_ms ?? 0) - nowMs.value) / 1000)),
@@ -238,6 +243,7 @@ onBeforeUnmount(stopAll);
                 </div>
 
                 <div class="play-head__actions">
+                    <span class="chip">{{ modeLabel }}</span>
                     <span class="badge" :class="connected ? 'badge--success' : 'badge--danger'">
                         {{ connected ? 'Terhubung' : 'Koneksi terputus' }}
                     </span>
@@ -256,6 +262,7 @@ onBeforeUnmount(stopAll);
                     :question="question"
                     :remaining-ms="remainingMs"
                     :limit-ms="limitMs"
+                    :mode="state.settings.question_mode"
                     :sending="sending"
                     :can-answer="canAnswer"
                     @submit="submit"

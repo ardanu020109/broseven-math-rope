@@ -31,20 +31,29 @@ const differences = computed(() => {
     }
 
     const target = room.value.settings;
+    const mine = props.current;
     const list = [];
 
-    if (target.level !== props.current.level) {
-        list.push(`Level ${target.level} (pengaturanmu: ${props.current.level})`);
+    if (target.level !== mine.level) {
+        list.push(`Level ${target.level} (pengaturanmu: ${mine.level})`);
     }
 
-    const sameOperations = target.operations.length === props.current.operations.length
-        && target.operations.every((op) => props.current.operations.includes(op));
+    const sameOperations = target.operations.length === mine.operations.length
+        && target.operations.every((op) => mine.operations.includes(op));
 
     if (!sameOperations) {
         list.push('Jenis operasi berbeda dari pengaturanmu');
     }
 
-    if (target.wrong_answer_penalty !== Boolean(props.current.wrong_answer_penalty)) {
+    if (target.question_time_limit !== mine.question_time_limit) {
+        list.push(`Waktu ${target.question_time_limit} detik per soal (pengaturanmu: ${mine.question_time_limit})`);
+    }
+
+    if (target.question_mode !== mine.question_mode) {
+        list.push(`${target.question_mode === 'different' ? 'Soal berbeda' : 'Soal sama'} untuk kedua pemain`);
+    }
+
+    if (target.wrong_answer_penalty !== Boolean(mine.wrong_answer_penalty)) {
         list.push('Aturan penalti jawaban salah berbeda');
     }
 

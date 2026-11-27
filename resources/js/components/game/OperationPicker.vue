@@ -41,6 +41,7 @@ function selectAll() {
             >
                 <span class="op-pick__symbol" aria-hidden="true">{{ op.symbol }}</span>
                 <span class="op-pick__name">{{ op.label }}</span>
+                <span class="op-pick__check" aria-hidden="true">✓</span>
             </button>
         </div>
         <button v-if="!allSelected" type="button" class="link" style="margin-top: 0.6rem;" @click="selectAll">

@@ -70,6 +70,8 @@ return [
         'wrong_answer_penalty' => 'Penalti jawaban salah',
         'ready' => 'Status siap',
         'question_id' => 'Soal',
+        'question_mode' => 'Mode soal',
+        'question_time_limit' => 'Waktu per soal',
         'site_name' => 'Nama website',
         'site_tagline' => 'Tagline',
         'site_description' => 'Deskripsi website',

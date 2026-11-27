@@ -15,7 +15,12 @@ return [
         'max_level' => 100,
         'level_presets' => [10, 20, 50, 100],
         'win_position' => 10,
+
         'question_time_limit' => 15,
+        'min_time' => 5,
+        'max_time' => 60,
+        'time_presets' => [10, 15, 20, 30],
+        'default_question_mode' => 'same',
 
         'countdown_seconds' => 3,
         'question_gap_ms' => 1500,

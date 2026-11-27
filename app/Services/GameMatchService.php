@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Enums\MatchStatus;
 use App\Enums\PlayerSide;
+use App\Enums\QuestionMode;
 use App\Enums\RoomStatus;
 use App\Exceptions\GameRuleException;
 use App\Models\GameAnswer;
 use App\Models\GameMatch;
-use App\Models\GameQuestion;
 use App\Models\GameRoom;
 use App\Models\User;
 use App\Models\UserGameStatistic;
@@ -50,6 +50,7 @@ class GameMatchService
                 'operations' => $room->operations,
                 'win_position' => $room->win_position,
                 'question_time_limit' => $room->question_time_limit,
+                'question_mode' => $room->question_mode,
                 'wrong_answer_penalty' => $room->wrong_answer_penalty,
                 'rope_position' => 0,
                 'countdown_ends_at' => now()->startOfSecond()
@@ -65,6 +66,8 @@ class GameMatchService
                         'level' => $room->level,
                         'operations' => $room->operations,
                         'wrong_answer_penalty' => $room->wrong_answer_penalty,
+                        'question_mode' => $room->question_mode->value,
+                        'question_time_limit' => $room->question_time_limit,
                     ]]
                 );
             }
@@ -112,7 +115,9 @@ class GameMatchService
                 throw new GameRuleException('Anda bukan pemain di pertandingan ini.', 403, 'not_in_match');
             }
 
-            $question = $this->questions->current($match);
+            // Mode berbeda: hanya soal milik pemain ini yang boleh dijawab olehnya.
+            $ownerId = $this->questions->ownerKey($match, $user->id);
+            $question = $this->questions->current($match, $ownerId);
 
             if (! $question || $question->id !== $questionId || $question->closed_at !== null) {
                 throw new GameRuleException('Soal ini sudah ditutup. Lihat soal berikutnya.', 409, 'question_closed');
@@ -129,7 +134,7 @@ class GameMatchService
             $correct = $answer === $question->correct_answer;
             $responseMs = max(0, (int) $question->issued_at->diffInMilliseconds($now));
             $pull = $correct
-                ? $this->scoring->pullFor($responseMs)
+                ? $this->scoring->pullFor($responseMs, $match->question_time_limit)
                 : ($match->wrong_answer_penalty ? -$this->scoring->penalty() : 0);
 
             GameAnswer::create([
@@ -153,16 +158,21 @@ class GameMatchService
             $rope = $this->scoring->move($match->rope_position, $player->side, $pull, $match->win_position);
             $match->update(['rope_position' => $rope]);
             $winnerSide = $this->scoring->winnerSide($rope, $match->win_position);
+            $different = $match->question_mode === QuestionMode::Different;
 
             if ($winnerSide) {
                 $this->questions->close($question, $correct ? $user->id : null, $now);
                 $this->results->finish($match, $winnerSide, MatchStatus::Finished);
             } elseif ($correct) {
                 $this->questions->close($question, $user->id, $now);
-                $this->questions->issue($match, $this->nextIssueTime($now));
+                $this->questions->issue($match, $this->nextIssueTime($now), $ownerId);
+            } elseif ($different) {
+                // Mode berbeda: soal pribadi langsung diganti setelah jawaban salah.
+                $this->questions->close($question, null, $now);
+                $this->questions->issue($match, $this->nextIssueTime($now), $ownerId);
             } elseif ($question->answers()->count() >= GameRoom::MAX_PLAYERS) {
                 $this->questions->close($question, null, $now);
-                $this->questions->issue($match, $this->nextIssueTime($now));
+                $this->questions->issue($match, $this->nextIssueTime($now), $ownerId);
             }
 
             return [
@@ -224,6 +234,14 @@ class GameMatchService
         return $now->copy()->addMilliseconds((int) config('broseven.game.question_gap_ms', 1500));
     }
 
+    /** @return array<int, int> */
+    private function ownerIds(GameMatch $match): array
+    {
+        return $match->question_mode === QuestionMode::Different
+            ? $match->players()->orderBy('id')->pluck('user_id')->all()
+            : [0];
+    }
+
     private function needsAdvance(GameMatch $match): bool
     {
         $now = now();
@@ -232,10 +250,16 @@ class GameMatchService
             return $now->gte($match->countdown_ends_at);
         }
 
-        if ($match->status === MatchStatus::Playing) {
-            $question = $this->questions->current($match);
+        if ($match->status !== MatchStatus::Playing) {
+            return false;
+        }
 
-            return ! $question || ($question->closed_at === null && $now->gte($question->expires_at));
+        foreach ($this->ownerIds($match) as $ownerId) {
+            $question = $this->questions->current($match, $ownerId);
+
+            if (! $question || ($question->closed_at === null && $now->gte($question->expires_at))) {
+                return true;
+            }
         }
 
         return false;
@@ -248,19 +272,24 @@ class GameMatchService
 
         if ($match->status === MatchStatus::Countdown && $now->gte($match->countdown_ends_at)) {
             $match->update(['status' => MatchStatus::Playing, 'started_at' => $match->countdown_ends_at]);
-            $this->questions->issue($match, $match->countdown_ends_at);
+
+            foreach ($this->ownerIds($match) as $ownerId) {
+                $this->questions->issue($match, $match->countdown_ends_at, $ownerId);
+            }
 
             return $match;
         }
 
         if ($match->status === MatchStatus::Playing) {
-            $question = $this->questions->current($match);
+            foreach ($this->ownerIds($match) as $ownerId) {
+                $question = $this->questions->current($match, $ownerId);
 
-            if (! $question) {
-                $this->questions->issue($match, $now);
-            } elseif ($question->closed_at === null && $now->gte($question->expires_at)) {
-                $this->questions->close($question, null, $question->expires_at);
-                $this->questions->issue($match, $this->nextIssueTime($now));
+                if (! $question) {
+                    $this->questions->issue($match, $now, $ownerId);
+                } elseif ($question->closed_at === null && $now->gte($question->expires_at)) {
+                    $this->questions->close($question, null, $question->expires_at);
+                    $this->questions->issue($match, $this->nextIssueTime($now), $ownerId);
+                }
             }
         }
 
@@ -280,7 +309,9 @@ class GameMatchService
         $match->load('players.user');
         $now = now();
         $mine = $match->players->firstWhere('user_id', $viewer->id);
-        $question = $this->questions->current($match);
+        $different = $match->question_mode === QuestionMode::Different;
+        $ownerId = $this->questions->ownerKey($match, $viewer->id);
+        $question = $this->questions->current($match, $ownerId);
 
         $questionPayload = null;
 
@@ -298,12 +329,16 @@ class GameMatchService
                 'expires_at_ms' => $this->ms($question->expires_at),
                 'my_answered' => $myAnswer !== null,
                 'my_correct' => $myAnswer?->is_correct,
-                'opponent_answered' => $answers->contains(fn ($a) => $a->user_id !== $viewer->id),
+                'opponent_answered' => ! $different && $answers->contains(fn ($a) => $a->user_id !== $viewer->id),
             ];
         }
 
-        // Jawaban benar hanya dibuka untuk soal yang SUDAH ditutup.
-        $last = $match->questions()->whereNotNull('closed_at')->orderByDesc('number')->first();
+        // Jawaban benar hanya dibuka untuk soal yang SUDAH ditutup (milik pemain sendiri pada mode berbeda).
+        $last = $match->questions()
+            ->where('owner_id', $ownerId)
+            ->whereNotNull('closed_at')
+            ->orderByDesc('number')
+            ->first();
         $winner = $match->winner_id ? $match->players->firstWhere('user_id', $match->winner_id) : null;
 
         return [
@@ -315,6 +350,7 @@ class GameMatchService
                 'level' => $match->level,
                 'operations' => $match->operations,
                 'question_time_limit' => $match->question_time_limit,
+                'question_mode' => $match->question_mode->value,
                 'wrong_answer_penalty' => $match->wrong_answer_penalty,
             ],
             'rope_position' => $match->rope_position,

@@ -6,11 +6,22 @@ use App\Enums\PlayerSide;
 
 class GameScoringService
 {
+    /**
+     * Jendela jawaban cepat = seperempat waktu soal, dibatasi 1 sampai 3 detik,
+     * agar waktu soal yang pendek tidak membuat bonus selalu didapat.
+     */
+    public function fastWindowMs(int $limitSeconds): int
+    {
+        $max = (int) config('broseven.game.fast_answer_ms', 3000);
+
+        return max(1000, min($max, intdiv($limitSeconds * 1000, 4)));
+    }
+
     /** Tarikan untuk jawaban benar: dasar + bonus kecil bila cepat. */
-    public function pullFor(int $responseMs): int
+    public function pullFor(int $responseMs, int $limitSeconds = 15): int
     {
         $base = (int) config('broseven.game.base_pull', 1);
-        $fast = $responseMs <= (int) config('broseven.game.fast_answer_ms', 3000);
+        $fast = $responseMs <= $this->fastWindowMs($limitSeconds);
 
         return $base + ($fast ? (int) config('broseven.game.bonus_pull', 1) : 0);
     }

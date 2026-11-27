@@ -31,6 +31,7 @@ class GameRoomResource extends JsonResource
                 'operations' => $this->operations,
                 'win_position' => $this->win_position,
                 'question_time_limit' => $this->question_time_limit,
+                'question_mode' => $this->question_mode->value,
                 'wrong_answer_penalty' => $this->wrong_answer_penalty,
             ],
             'players' => $players->map(fn ($player) => [

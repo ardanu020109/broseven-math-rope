@@ -37,7 +37,7 @@ class GameRoomService
     }
 
     /**
-     * @param  array{level: int, operations: array<int, string>, wrong_answer_penalty?: bool}  $settings
+     * @param  array{level: int, operations: array<int, string>, wrong_answer_penalty?: bool, question_mode?: string, question_time_limit?: int}  $settings
      */
     public function create(User $user, array $settings): GameRoom
     {
@@ -47,6 +47,8 @@ class GameRoomService
 
             $operations = $this->normalizeOperations($settings['operations']);
             $penalty = (bool) ($settings['wrong_answer_penalty'] ?? false);
+            $mode = (string) ($settings['question_mode'] ?? config('broseven.game.default_question_mode', 'same'));
+            $timeLimit = (int) ($settings['question_time_limit'] ?? config('broseven.game.question_time_limit', 15));
 
             $room = GameRoom::create([
                 'code' => GameRoom::generateCode(),
@@ -55,7 +57,8 @@ class GameRoomService
                 'level' => (int) $settings['level'],
                 'operations' => $operations,
                 'win_position' => (int) config('broseven.game.win_position', 10),
-                'question_time_limit' => (int) config('broseven.game.question_time_limit', 15),
+                'question_time_limit' => $timeLimit,
+                'question_mode' => $mode,
                 'wrong_answer_penalty' => $penalty,
             ]);
 
@@ -72,6 +75,8 @@ class GameRoomService
                     'level' => (int) $settings['level'],
                     'operations' => $operations,
                     'wrong_answer_penalty' => $penalty,
+                    'question_mode' => $mode,
+                    'question_time_limit' => $timeLimit,
                 ]]
             );
 
@@ -149,7 +154,8 @@ class GameRoomService
     }
 
     /**
-     * Pemain kedua keluar: room dibuka kembali. Pembuat room keluar: room dibatalkan.
+     * Saat bermain: dianggap menyerah. Pemain kedua keluar: room dibuka kembali.
+     * Pembuat room keluar: room dibatalkan.
      */
     public function leave(User $user, GameRoom $room): void
     {
@@ -166,10 +172,6 @@ class GameRoomService
                 $this->cancelLocked($room);
 
                 return;
-            }
-
-            if ($room->status === RoomStatus::Playing) {
-                throw new GameRuleException('Pertandingan sedang berlangsung dan tidak dapat ditinggalkan.', 409, 'match_in_progress');
             }
 
             if (! $room->status->isOpen()) {
