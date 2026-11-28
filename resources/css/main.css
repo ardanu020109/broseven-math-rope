@@ -15,6 +15,7 @@
 @import './setup.css';
 @import './realtime.css';
 @import './history.css';
+@import './responsive.css';
 
 body {
     font-family: var(--font-family);

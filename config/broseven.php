@@ -35,6 +35,12 @@ return [
         'max_entries' => 50,
     ],
 
+    'security' => [
+        'csp' => env('SECURITY_CSP', env('APP_ENV') === 'production' ? 'report' : 'off'),
+        'hsts' => (bool) env('SECURITY_HSTS', env('APP_ENV') === 'production'),
+        'trusted_proxies' => env('TRUSTED_PROXIES'),
+    ],
+
     'presence' => [
         'heartbeat_seconds' => 4,
         'disconnect_after' => 10,

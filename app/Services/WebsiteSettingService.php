@@ -5,12 +5,15 @@ namespace App\Services;
 use App\Models\Faq;
 use App\Models\WebsiteSetting;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class WebsiteSettingService
 {
     public const IMAGE_KEYS = ['logo_path', 'favicon_path', 'hero_image_path'];
+
+    public const CACHE_KEY = 'broseven.site.stored';
 
     /**
      * key => [group, type, default]
@@ -61,7 +64,7 @@ class WebsiteSettingService
      */
     public function all(): array
     {
-        $stored = WebsiteSetting::query()->pluck('value', 'key')->all();
+        $stored = Cache::remember(self::CACHE_KEY, 300, fn () => WebsiteSetting::query()->pluck('value', 'key')->all());
         $settings = [];
 
         foreach (self::SCHEMA as $key => [$group, $type, $default]) {

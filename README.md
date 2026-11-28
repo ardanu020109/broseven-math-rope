@@ -1,58 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BroSeven! Math Rope
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> **Think Fast. Pull Hard. Win Together!**
 
-## About Laravel
+Game edukasi matematika tarik tambang untuk dua pemain, realtime. Dibangun dengan Laravel 13, Vue 3, Vite, MySQL/MariaDB, dan Laravel Reverb. Seluruh tampilan memakai CSS manual (tanpa framework CSS).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Landing page yang kontennya dikelola Super Admin (hero, tentang, cara bermain, FAQ, logo, favicon).
+- Autentikasi lengkap (daftar, login, lupa/reset password) dengan dua role: **Super Admin** dan **Pengguna**.
+- Room dua pemain dengan kode unik, siap/mulai, dan setup game: level angka, jenis operasi, waktu per soal, mode soal sama/berbeda, penalti jawaban salah.
+- Logika game sepenuhnya di server: soal, jawaban benar, skor, posisi tali, dan pemenang tidak dipercaya dari browser.
+- Realtime lewat Reverb (presence channel), dengan polling cadangan, heartbeat, deteksi disconnect/reconnect.
+- Riwayat pertandingan, leaderboard yang adil, statistik pemain, dan statistik game untuk Super Admin.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Persyaratan sistem
 
-## Learning Laravel
+- PHP 8.3 atau lebih baru dengan ekstensi: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip.
+- Composer 2, Node.js 22+ dan NPM, Git.
+- MySQL 8 atau MariaDB.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Instalasi lokal (Windows PowerShell)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git clone <url-repo> broseven-math-rope
+cd broseven-math-rope
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Konfigurasi `.env`
 
-## Contributing
+Atur minimal bagian berikut:
+APP_URL=http://localhost:8000
+APP_LOCALE=id
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=broseven_math_rope
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Code of Conduct
+SUPER_ADMIN_NAME="Super Admin"
+SUPER_ADMIN_EMAIL=admin@broseven.test
+SUPER_ADMIN_PASSWORD="GantiPasswordIni#2026"
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-## Security Vulnerabilities
+Jika variabel `REVERB_*` dan `VITE_REVERB_*` belum ada, jalankan `php artisan install:broadcasting --reverb` (atau `php artisan reverb:install`) dan pastikan `BROADCAST_CONNECTION=reverb`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Database
 
-## License
+```powershell
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS broseven_math_rope CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+php artisan migrate
+php artisan storage:link
+php artisan db:seed
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`db:seed` membuat Super Admin, pengaturan website, FAQ, dan (hanya saat `APP_ENV=local`) empat akun demo `player1..4@broseven.test` dengan password `password`. Data pertandingan demo opsional: `php artisan db:seed --class=DemoMatchSeeder`.
+
+## Menjalankan (tiga terminal)
+
+```powershell
+npm run dev
+```
+```powershell
+php artisan serve
+```
+```powershell
+php artisan reverb:start --debug
+```
+
+Buka `http://localhost:8000`. Queue worker tidak diperlukan (event dikirim langsung). Scheduler (pembersihan room terlantar) hanya perlu di server produksi.
+
+## Membuat akun Super Admin
+
+Isi `SUPER_ADMIN_EMAIL` dan `SUPER_ADMIN_PASSWORD` di `.env`, lalu:
+
+```powershell
+php artisan db:seed --class=SuperAdminSeeder
+```
+
+Seeder aman diulang dan tidak mereset password akun yang sudah ada. Untuk mengganti password:
+
+```powershell
+php artisan tinker --execute="App\Models\User::where('email','admin@broseven.test')->first()->update(['password' => 'PasswordBaru123']);"
+```
+
+## Pengujian
+
+```powershell
+php artisan test
+```
+
+Test memakai SQLite memori dan broadcaster `null`, jadi database MySQL pengembangan tidak tersentuh dan Reverb tidak perlu berjalan.
+
+## Cara bermain
+
+1. Daftar atau login.
+2. Di dashboard, atur level, jenis operasi, waktu per soal, dan mode soal.
+3. Klik **Buat Room** lalu bagikan kodenya, atau **Join Room** dan masukkan kode dari teman.
+4. Setelah dua pemain masuk, keduanya menekan **Ready**, lalu pembuat room menekan **Mulai Pertandingan**.
+5. Jawab soal secepat mungkin. Jawaban benar menarik tali ke arahmu (bonus kecil bila cepat).
+6. Pemain pertama yang membawa tali ke garis kemenangan menang.
+
+## Deployment produksi
+
+Berkas contoh ada di folder `deploy/`: `nginx.conf.example`, `supervisor-reverb.conf.example`, dan `deploy.sh`. Template lingkungan: `.env.production.example`.
+
+1. Siapkan server (PHP-FPM 8.3, Nginx, MySQL, Node 22, Composer, Supervisor) dan sertifikat TLS.
+2. Salin `.env.production.example` menjadi `.env`, isi semua nilai, lalu `php artisan key:generate`.
+3. `php artisan db:seed --class=SuperAdminSeeder --force` (jangan menjalankan seeder demo).
+4. Pasang konfigurasi Nginx dan Supervisor, lalu jalankan `bash deploy/deploy.sh`.
+5. Tambahkan cron untuk scheduler: `* * * * * cd /var/www/broseven-math-rope && php artisan schedule:run >> /dev/null 2>&1`.
+6. Jalankan `php artisan broseven:audit` dan perbaiki semua baris `ERROR`.
+7. Setelah halaman berjalan normal dan Console browser bersih dari pelanggaran CSP, ubah `SECURITY_CSP=enforce` lalu `php artisan config:cache`.
+
+Setiap deploy: `php artisan reverb:restart` agar Reverb memuat kode terbaru.
+
+## Keamanan
+
+- Password di-hash (bcrypt), sesi berbasis cookie `HttpOnly`, proteksi CSRF, dan role dijaga middleware serta policy.
+- Akun nonaktif langsung kehilangan akses dan sesinya dihapus.
+- Rate limiting pada login, daftar, lupa password, dan endpoint game.
+- Jawaban dicegah ganda oleh pengecekan server dan unique index database; state game dikunci dalam transaksi.
+- Upload gambar divalidasi tipe isi, ukuran, dan dimensi (SVG ditolak).
+- Header keamanan, CSP bertahap, HSTS, dan penguncian perintah destruktif di produksi.
+- Channel realtime hanya untuk anggota room yang aktif; payload event tidak memuat soal atau jawaban.
+
+## Pemecahan masalah
+
+- **Badge "Mode cadangan"**: Reverb belum jalan atau variabel `VITE_REVERB_*` belum terbaca. Jalankan `php artisan reverb:start --debug` lalu restart `npm run dev`.
+- **Error `sessions` tidak ada**: jalankan `php artisan migrate`.
+- **Gambar logo/avatar tidak tampil**: jalankan `php artisan storage:link` dan buka lewat host yang sama dengan `APP_URL`.
+- **Perubahan `.env` tidak terbaca**: `php artisan config:clear` (atau `optimize:clear`).

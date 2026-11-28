@@ -1,0 +1,12 @@
+; Simpan sebagai /etc/supervisor/conf.d/broseven-reverb.conf lalu:
+;   sudo supervisorctl reread && sudo supervisorctl update && sudo supervisorctl start broseven-reverb
+[program:broseven-reverb]
+process_name=%(program_name)s
+command=php /var/www/broseven-math-rope/artisan reverb:start --host=127.0.0.1 --port=8080
+autostart=true
+autorestart=true
+user=www-data
+redirect_stderr=true
+stdout_logfile=/var/www/broseven-math-rope/storage/logs/reverb.log
+stopwaitsecs=3600
+minfds=10000

@@ -19,5 +19,6 @@
 </head>
 <body>
     <div id="app"></div>
+    <noscript>Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript pada browser Anda.</noscript>
 </body>
 </html>

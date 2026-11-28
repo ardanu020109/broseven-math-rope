@@ -1,0 +1,126 @@
+/* ===== Aksesibilitas dan utilitas ===== */
+:focus-visible {
+    outline: 3px solid var(--color-cyan);
+    outline-offset: 2px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body {
+    overflow-wrap: break-word;
+}
+
+/* ===== Layar sentuh ===== */
+@media (pointer: coarse) {
+    .btn { min-height: 44px; }
+    .btn--sm { min-height: 40px; }
+    .chip-btn,
+    .tab { min-height: 44px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .topbar__link { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+@media (hover: none) {
+    .match-row:hover,
+    .step:hover,
+    .op-card:hover,
+    .stat-card:hover,
+    .quick-link:hover,
+    .pillar:hover { transform: none; }
+}
+
+/* ===== Tinggi layar dinamis (bilah alamat ponsel) ===== */
+@supports (min-height: 100dvh) {
+    .auth,
+    .app-shell,
+    .public-layout,
+    .admin-shell,
+    .boot-screen { min-height: 100dvh; }
+
+    .admin-sidebar { height: 100dvh; }
+}
+
+/* ===== Ponsel ===== */
+@media (max-width: 640px) {
+    .container { padding-inline: var(--space-3); }
+    .card { padding: var(--space-4); }
+
+    .player-hero,
+    .welcome {
+        padding: var(--space-5);
+        border-radius: var(--radius-lg);
+    }
+
+    .player-hero__actions { width: 100%; }
+    .player-hero__actions .btn { flex: 1 1 140px; }
+
+    .page-head h1,
+    .room-head h1 { font-size: var(--font-size-2xl); }
+
+    .section { padding-block: var(--space-7); }
+
+    .save-bar { flex-direction: column; align-items: stretch; }
+    .save-bar__actions .btn { flex: 1 1 auto; }
+
+    .toast-stack { left: var(--space-3); right: var(--space-3); width: auto; }
+
+    .modal { place-items: end stretch; padding: 0; }
+
+    .modal__panel,
+    .modal__panel--sm,
+    .modal__panel--lg {
+        max-width: 100%;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    .pagination { justify-content: center; }
+}
+
+/* ===== Landscape pendek (ponsel miring) ===== */
+@media (max-height: 520px) and (orientation: landscape) {
+    .countdown__num { font-size: 5rem; }
+    .arena__field { height: 90px; margin-top: var(--space-2); }
+    .question { padding: var(--space-3); }
+    .question__text { font-size: 2rem; margin-block: var(--space-2); }
+    .hero { padding-block: var(--space-6); }
+}
+
+/* ===== Halaman 404 ===== */
+.not-found {
+    padding-block: var(--space-9);
+    text-align: center;
+}
+
+.not-found__code {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 18vw, 9rem);
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1;
+    background: var(--gradient-danger);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.not-found h1 { margin-top: var(--space-3); }
+
+.not-found p:not(.not-found__code) {
+    margin: var(--space-3) 0 var(--space-5);
+    color: var(--color-text-muted);
+}

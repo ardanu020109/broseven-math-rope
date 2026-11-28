@@ -107,8 +107,7 @@ const routes = [
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
-        component: () => import('@/pages/public/ComingSoonPage.vue'),
-        props: { title: 'Halaman tidak ditemukan' },
+        component: () => import('@/pages/public/NotFoundPage.vue'),
     },
 ];
 

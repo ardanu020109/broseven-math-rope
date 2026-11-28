@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Game\GamePresenceController;
 use App\Http\Controllers\Api\Game\GameRoomController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PublicSiteController;
+use App\Http\Controllers\Api\UtilityController;
 use App\Services\WebsiteSettingService;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
 
     // Token CSRF segar untuk otorisasi channel WebSocket oleh Echo.
-    Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]));
+    Route::get('/csrf-token', [UtilityController::class, 'csrfToken']);
 
     Route::prefix('account')->group(function () {
         Route::put('/profile', [AccountController::class, 'updateProfile']);
@@ -70,7 +71,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Khusus Super Admin
     Route::middleware(['role:super_admin', 'throttle:120,1'])->prefix('admin')->group(function () {
-        Route::get('/ping', fn () => response()->json(['message' => 'pong']));
+        Route::get('/ping', [UtilityController::class, 'ping']);
         Route::get('/dashboard', DashboardController::class);
         Route::get('/game-stats', GameStatsController::class);
 
