@@ -98,13 +98,13 @@ class LeaderboardService
         $stat = UserGameStatistic::query()->where('user_id', $user->id)->first();
 
         $base = [
-            'rank' => null,
+            // rank ditentukan di bawah (operator + mempertahankan nilai sisi kiri)
             'total_matches' => $stat?->total_matches ?? 0,
             'min_matches' => $min,
         ];
 
         if (! $stat || $stat->total_matches < $min || ! $user->isActive() || $user->isSuperAdmin()) {
-            return $base;
+            return $base + ['rank' => null];
         }
 
         [$c0, $c1, $c2] = self::ORDER[$sort];

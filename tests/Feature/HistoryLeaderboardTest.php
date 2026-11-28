@@ -256,7 +256,7 @@ class HistoryLeaderboardTest extends TestCase
         $this->actingAs($user)->getJson('/api/game/overview')
             ->assertOk()
             ->assertJsonPath('data.rank', 1)
-            ->assertJsonPath('data.statistics.accuracy', 75.0)
+            ->assertJsonPath('data.statistics.accuracy', 75)
             ->assertJsonPath('data.statistics.correct_answers', 30);
     }
 
@@ -290,11 +290,11 @@ class HistoryLeaderboardTest extends TestCase
             ->assertJsonPath('data.matches.avg_duration_seconds', 75)
             ->assertJsonPath('data.answers.total', 2)
             ->assertJsonPath('data.answers.correct', 1)
-            ->assertJsonPath('data.answers.accuracy', 50.0)
+            ->assertJsonPath('data.answers.accuracy', 50)
             ->assertJsonPath('data.answers.avg_response_ms', 1200)
             ->assertJsonPath('data.by_operation.1.operation', 'addition')
             ->assertJsonPath('data.by_operation.1.answers', 2)
-            ->assertJsonPath('data.by_operation.1.accuracy', 50.0)
+            ->assertJsonPath('data.by_operation.1.accuracy', 50)
             ->assertJsonPath('data.by_operation.0.accuracy', null)
             ->assertJsonPath('data.by_mode.same', 1)
             ->assertJsonCount(14, 'data.activity');
