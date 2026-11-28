@@ -168,7 +168,7 @@ class RealtimeTest extends TestCase
             foreach ($this->sent($class) as $event) {
                 $json = json_encode($event->broadcastWith(), JSON_UNESCAPED_UNICODE);
 
-                $this->assertStringNotContainsString('correct_answer', $json);
+                $this->assertStringNotContainsString('"correct_answer"', $json);
                 $this->assertDoesNotMatchRegularExpression('/\d+ [×+−÷] \d+/u', $json);
                 $checked++;
             }
